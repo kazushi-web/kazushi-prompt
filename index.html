@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>和志の毎日プロンプト</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: #0f1117;
+    color: #e8e8e8;
+    min-height: 100vh;
+    padding: 20px 16px 60px;
+  }
+  h1 { font-size: 17px; font-weight: 700; color: #fff; text-align: center; margin-bottom: 4px; }
+  .sub { font-size: 11px; color: #555; text-align: center; margin-bottom: 24px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 18px; background: #1a1d26; border-radius: 10px; padding: 4px; }
+  .tab { flex: 1; padding: 10px 0; text-align: center; font-size: 13px; font-weight: 600; border-radius: 7px; cursor: pointer; color: #666; border: none; background: transparent; font-family: inherit; }
+  .tab.active { background: #2563eb; color: #fff; }
+  .section { background: #1a1d26; border-radius: 12px; padding: 16px; margin-bottom: 12px; border: 1px solid #222533; }
+  .label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: #2563eb; margin-bottom: 10px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 7px; }
+  .opt { padding: 8px 13px; border-radius: 20px; border: 1.5px solid #2a2d3a; background: #12141c; color: #aaa; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .opt.on { background: #2563eb22; border-color: #2563eb; color: #60a5fa; font-weight: 600; }
+  .slider-row { display: flex; align-items: center; gap: 12px; }
+  input[type=range] { flex: 1; accent-color: #2563eb; }
+  .sval { font-size: 15px; font-weight: 700; color: #fff; min-width: 34px; text-align: right; }
+  textarea { width: 100%; background: #12141c; border: 1.5px solid #2a2d3a; border-radius: 8px; color: #e8e8e8; font-size: 13px; font-family: inherit; padding: 10px 12px; resize: none; line-height: 1.6; margin-top: 4px; }
+  textarea:focus { outline: none; border-color: #2563eb; }
+  .gen-btn { width: 100%; padding: 15px; background: #2563eb; color: #fff; font-size: 15px; font-weight: 700; border: none; border-radius: 12px; cursor: pointer; margin: 8px 0 16px; font-family: inherit; }
+  .out { display: none; background: #12141c; border: 1.5px solid #2563eb33; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .out.show { display: block; }
+  .out-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: #2563eb; margin-bottom: 10px; }
+  .hint { font-size: 11px; color: #4ade80; margin-bottom: 10px; background: #0d1a0d; border-radius: 6px; padding: 8px 10px; }
+  .prompt-area { width: 100%; background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px; color: #ccc; font-size: 12.5px; font-family: inherit; padding: 12px; line-height: 1.9; resize: none; min-height: 300px; }
+  .tog-head { cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .tog-icon { color: #444; font-size: 11px; transition: transform 0.2s; }
+  .tog-icon.open { transform: rotate(180deg); }
+  .tog-body { display: none; margin-top: 12px; }
+  .tog-body.open { display: block; }
+  .tpl-area { width: 100%; background: #0f1117; border: 1px solid #2a2d3a; border-radius: 8px; color: #ccc; font-size: 12px; font-family: inherit; padding: 12px; line-height: 1.9; resize: none; margin-bottom: 8px; }
+  .divider { border: none; border-top: 1px solid #1e2233; margin: 12px 0; }
+  .info { background: #0d1a0d; border: 1px solid #1e3a1e; border-radius: 10px; padding: 14px; margin-bottom: 12px; font-size: 12.5px; color: #888; line-height: 1.8; }
+  .info b { color: #ccc; }
+</style>
+</head>
+<body>
+<h1>📋 和志の毎日プロンプト</h1>
+<p class="sub">テキストを長押し→コピーしてClaudeに貼り付け</p>
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('daily')">毎日の投稿</button>
+  <button class="tab" onclick="switchTab('fixed')">固定テンプレ</button>
+</div>
+<div id="tab-daily">
+  <div class="section">
+    <div class="label">ジャンル</div>
+    <div class="opts" id="g-opts">
+      <button class="opt on" onclick="pick(this,'g-opts')">🏠 時短家電</button>
+      <button class="opt" onclick="pick(this,'g-opts')">💻 仕事効率化</button>
+      <button class="opt" onclick="pick(this,'g-opts')">💆 体ケア・回復</button>
+    </div>
+  </div>
+  <div class="section">
+    <div class="label">価格帯</div>
+    <div class="opts" id="p-opts">
+      <button class="opt" onclick="pick(this,'p-opts')">〜5,000円</button>
+      <button class="opt on" onclick="pick(this,'p-opts')">5,000〜20,000円</button>
+      <button class="opt" onclick="pick(this,'p-opts')">20,000〜50,000円</button>
+      <button class="opt" onclick="pick(this,'p-opts')">50,000円〜</button>
+    </div>
+  </div>
+  <div class="section">
+    <div class="label">候補商品数</div>
+    <div class="slider-row">
+      <input type="range" min="1" max="5" value="3" id="cnt"
+        oninput="document.getElementById('cval').textContent=this.value+'件'">
+      <span class="sval" id="cval">3件</span>
+    </div>
+  </div>
+  <div class="section">
+    <div class="label">今日のひとこと（任意）</div>
+    <textarea id="memo" rows="2" placeholder="例：最近洗い物が溜まってる　子どもが風邪ひいた　など"></textarea>
+  </div>
+  <button class="gen-btn" onclick="build()">プロンプトを表示する</button>
+  <div class="out" id="out">
+    <div class="out-label">CLAUDE用プロンプト</div>
+    <div class="hint">👆 テキストを長押し → 「すべて選択」→「コピー」してClaudeに貼り付け</div>
+    <textarea class="prompt-area" id="ptext" readonly></textarea>
+  </div>
+  <div class="info">
+    <b>使い方</b><br>
+    STEP1　設定して「プロンプトを表示する」<br>
+    STEP2　テキストを長押し→すべて選択→コピー<br>
+    STEP3　Claudeの入力欄に貼り付けて送信
+  </div>
+</div>
+<div id="tab-fixed" style="display:none">
+  <div class="section">
+    <div class="tog-head" onclick="tog('persona')">
+      <span class="label" style="margin:0">🧑 ペルソナ設定（会話の最初に貼る）</span>
+      <span class="tog-icon" id="i-persona">▼</span>
+    </div>
+    <div class="tog-body" id="b-persona">
+      <hr class="divider">
+      <div class="hint" style="margin-bottom:8px">👆 長押し→すべて選択→コピー</div>
+      <textarea class="tpl-area" rows="18" readonly>あなたは以下のペルソナで投稿文を書くSNS編集者です。
+
+【発信者】
+・和志（32歳・長崎市在住）
+・妻38歳・娘5歳・息子1歳の4人家族
+・リクルート ホットペッパービューティー 営業チームリーダー
+・30歳で50年の住宅ローンあり
+
+【コンセプト】
+「50年ローンを抱えた30代営業マンが、家族との時間を死守するために本気で選んだ"時間を買う"アイテム」
+
+【トーン】
+・落ち着いた共感系・本音ベース・押しつけがましくない
+・語尾は「〜だった」「〜と思う」
+
+【Threadsフォーマット】
+①フック（1行で止める）
+②共感ストーリー（自分ごと化）
+③商品紹介（具体的な価値）
+④結果・変化（買った後の未来）
+⑤返信誘導（問いかけ）
+＋ハッシュタグ3つ＋#PR
+
+【ルール】
+・改行多め・余白を活かす
+・X版は280文字以内で別途作成
+・末尾に「#PR」または「※アフィリエイトリンク含む」</textarea>
+    </div>
+  </div>
+  <div class="section">
+    <div class="tog-head" onclick="tog('select')">
+      <span class="label" style="margin:0">🔍 商品選定プロンプト</span>
+      <span class="tog-icon" id="i-select">▼</span>
+    </div>
+    <div class="tog-body" id="b-select">
+      <hr class="divider">
+      <div class="hint" style="margin-bottom:8px">👆 長押し→すべて選択→コピー</div>
+      <textarea class="tpl-area" rows="14" readonly>以下の条件でAmazon・楽天の商品候補を3つ提案してください。
+
+【条件】
+・ジャンル：[時短家電 / 仕事効率化 / 体ケア回復]
+・価格帯：[____円〜____円]
+・評価：★4.0以上・レビュー200件以上
+・購入層：30〜40代・共働き・子どもあり
+
+【出力】
+各商品ごとに：
+1. 商品名（正式名称）
+2. 想定価格
+3. 選んだ理由（和志のペルソナに合う点）
+4. 投稿に使えるキャッチフレーズ案</textarea>
+    </div>
+  </div>
+  <div class="section">
+    <div class="tog-head" onclick="tog('post')">
+      <span class="label" style="margin:0">✍️ 投稿文生成プロンプト</span>
+      <span class="tog-icon" id="i-post">▼</span>
+    </div>
+    <div class="tog-body" id="b-post">
+      <hr class="divider">
+      <div class="hint" style="margin-bottom:8px">👆 長押し→すべて選択→コピー</div>
+      <textarea class="tpl-area" rows="14" readonly>以下の商品のThreads投稿文とX投稿文をセットで作成してください。
+
+【商品情報】
+・商品名：[____]
+・価格：[____円]
+・特徴：[____]
+・自分の使用シーン：[____]
+
+【Threads版】
+ペルソナ設定のフォーマット①〜⑤で作成。
+改行多め・余白活かす。
+問いかけ＋ハッシュタグ3つ＋#PR。
+
+【X版】
+280文字以内に凝縮。改行少なめ・テンポよく。
+末尾に「※アフィリエイトリンク含む」。</textarea>
+    </div>
+  </div>
+  <div class="section">
+    <div class="tog-head" onclick="tog('stock')">
+      <span class="label" style="margin:0">📦 週7本まとめ生成</span>
+      <span class="tog-icon" id="i-stock">▼</span>
+    </div>
+    <div class="tog-body" id="b-stock">
+      <hr class="divider">
+      <div class="hint" style="margin-bottom:8px">👆 長押し→すべて選択→コピー</div>
+      <textarea class="tpl-area" rows="16" readonly>今週分の投稿ストックを7本まとめて作成してください。
+
+【曜日テーマ】
+月：時短家電　火：仕事効率化　水：体ケア回復
+木：時短家電　金：仕事効率化　土：体ケア回復
+日：まとめ・振り返り系
+
+【各投稿】
+・Threads版（フォーマット①〜⑤）
+・X版（280文字以内）
+・推奨商品名とリンク設置箇所
+
+【縛り】
+・同カテゴリ連続しない
+・フックのパターンを毎回変える
+・問いかけのパターンを毎回変える</textarea>
+    </div>
+  </div>
+</div>
+<script>
+function switchTab(name) {
+  document.getElementById('tab-daily').style.display = name==='daily' ? 'block' : 'none';
+  document.getElementById('tab-fixed').style.display = name==='fixed' ? 'block' : 'none';
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', (name==='daily'&&i===0)||(name==='fixed'&&i===1));
+  });
+}
+function pick(el, id) {
+  document.querySelectorAll('#'+id+' .opt').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+}
+function tog(key) {
+  document.getElementById('b-'+key).classList.toggle('open');
+  document.getElementById('i-'+key).classList.toggle('open');
+}
+const gMap = {
+  '🏠 時短家電': '時短家電（ロボット掃除機・食洗機・衣類乾燥機など）',
+  '💻 仕事効率化': '仕事効率化ガジェット（ノイキャンイヤホン・モバイルモニターなど）',
+  '💆 体ケア・回復': '体ケア・回復グッズ（マッサージガン・アイマスクなど）'
+};
+function build() {
+  const genre = document.querySelector('#g-opts .on')?.textContent.trim() || '🏠 時短家電';
+  const price = document.querySelector('#p-opts .on')?.textContent.trim() || '5,000〜20,000円';
+  const count = document.getElementById('cnt').value;
+  const memo  = document.getElementById('memo').value.trim();
+  const memoLine = memo ? '\n・今日の状況：' + memo : '';
+  const text =
+`【ペルソナ設定】
+あなたは以下の発信者として投稿文を作るSNS編集者です。
+・和志（32歳・長崎市在住）妻38歳・娘5歳・息子1歳
+・リクルート ホットペッパービューティー 営業チームリーダー
+・50年住宅ローンあり
+・コンセプト：「家族との時間を死守するために本気で選んだ"時間を買う"アイテム」
+・トーン：落ち着いた共感系・本音ベース・語尾は「〜だった」「〜と思う」
+
+【今日の設定】
+・ジャンル：${gMap[genre]||genre}
+・価格帯：${price}
+・候補数：${count}件${memoLine}
+
+【お願いすること】
+①商品候補を${count}件提案（商品名・価格・選んだ理由・キャッチフレーズ案）
+②最もペルソナに合う1商品のThreads投稿文を作成
+③同商品のX投稿文（280文字以内）も作成
+
+【Threadsフォーマット】
+①フック（1行で読者を止める）
+②共感ストーリー（和志の実体験ベース）
+③商品紹介（具体的な価値・数字）
+④結果・変化（買った後の未来）
+⑤返信誘導（問いかけ）
+＋改行多め・ハッシュタグ3つ・#PR`;
+  const ta = document.getElementById('ptext');
+  ta.value = text;
+  ta.style.height = 'auto';
+  ta.style.height = ta.scrollHeight + 'px';
+  document.getElementById('out').classList.add('show');
+  document.getElementById('out').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>
